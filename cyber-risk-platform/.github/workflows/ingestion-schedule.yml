@@ -1,0 +1,27 @@
+name: Ingestion Worker — Scheduled Run
+
+on:
+  schedule:
+    - cron: "0 * * * *"   # hourly, per the PRD freshness requirement
+  workflow_dispatch: {}    # lets you trigger a run manually from the Actions tab — useful for demos
+
+jobs:
+  run-ingestion:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ingestion-worker
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - run: python worker.py
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
